@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система экомониторинга | Версия 1.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #e9ecef;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        /* Основной контейнер — строгий, без тени, с четкими границами */
+        .container {
+            max-width: 880px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #ced4da;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        /* Шапка */
+        .header {
+            padding: 28px 32px 20px 32px;
+            border-bottom: 1px solid #e9ecef;
+            background: #ffffff;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #212529;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            font-size: 12px;
+            font-weight: 500;
+            color: #495057;
+            background: #f1f3f5;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 0;
+            font-family: monospace;
+            letter-spacing: 0.3px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 12px;
+            line-height: 1.4;
+            border-left: 2px solid #adb5bd;
+            padding-left: 14px;
+        }
+
+        /* Основной блок */
+        .main-content {
+            padding: 32px;
+        }
+
+        /* Зона загрузки — минимализм, без радуги */
+        .upload-area {
+            border: 1px dashed #adb5bd;
+            background: #f8f9fa;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s linear;
+            margin-bottom: 24px;
+        }
+
+        .upload-area:hover {
+            background: #f1f3f5;
+            border-color: #6c757d;
+        }
+
+        .upload-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+            color: #495057;
+        }
+
+        .upload-area p {
+            color: #495057;
+            font-size: 15px;
+            font-weight: 450;
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: #868e96;
+            margin-top: 10px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Превью */
+        #preview {
+            max-width: 100%;
+            max-height: 360px;
+            border: 1px solid #dee2e6;
+            margin: 16px 0 20px 0;
+            background: #f8f9fa;
+            object-fit: contain;
+        }
+
+        /* Кнопка "Распознать" */
+        button {
+            background: #212529;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: 0.2s ease;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #000000;
+        }
+
+        button:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        /* Индикатор загрузки */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+            border: 1px solid #e9ecef;
+            background: #ffffff;
+            margin-top: 20px;
+        }
+
+        /* Результаты */
+        .result {
+            margin-top: 32px;
+            border-top: 1px solid #e9ecef;
+            padding-top: 24px;
+        }
+
+        .result h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 16px;
+            letter-spacing: -0.2px;
+        }
+
+        .detected-item {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #212529;
+            border-left: 3px solid #6c757d;
+            font-family: monospace;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-name {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+        
+        .item-confidence {
+            color: #495057;
+            font-size: 12px;
+        }
+
+        /* Счетчик билетов */
+        .tickets-box {
+            margin-top: 24px;
+            background: #f1f3f5;
+            border: 1px solid #dee2e6;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .tickets-label {
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .tickets-value {
+            font-size: 44px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1;
+        }
+
+        .tickets-note {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 16px 32px;
+            border-top: 1px solid #e9ecef;
+            font-size: 11px;
+            color: #868e96;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        hr {
+            margin: 16px 0;
+            border: none;
+            border-top: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ECOMONITOR · WASTE INTELLIGENCE</h1>
+            <div class="badge">v1.0 · INFERENCE ENGINE</div>
+            <div class="subtitle">
+                Система определения отходов. Классификация: стекло, пластик, металл, бумага, общий мусор.
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <p>Выберите или перетащите изображение</p>
+                <div class="upload-hint">PNG, JPG, JPEG до 16 МБ</div>
+                <input type="file" id="fileInput" accept="image/jpeg, image/png, image/jpg">
+            </div>
+
+            <img id="preview" style="display: none; width: 100%;" alt="Предпросмотр">
+
+            <button id="analyzeBtn">ЗАПУСТИТЬ АНАЛИЗ</button>
+
+            <div class="loading" id="loading" style="display: none;">⏳ ОБРАБОТКА ИЗОБРАЖЕНИЯ НЕЙРОСЕТЬЮ</div>
+
+            <div class="result" id="result" style="display: none;">
+                <h3>РЕЗУЛЬТАТЫ АНАЛИЗА</h3>
+                <div id="detectedItems"></div>
+                <div id="ticketsResult"></div>
+            </div>
+        </div>
+
+        <footer>
+            YOLOv8 Waste Detection Model · CONFIDENCE THRESHOLD 0.5 · ПРОТОТИП
+        </footer>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loadingDiv = document.getElementById('loading');
+        const resultDiv = document.getElementById('result');
+        const detectedItemsDiv = document.getElementById('detectedItems');
+        const ticketsResultDiv = document.getElementById('ticketsResult');
+        let selectedFile = null;
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (event) => {
+            if (event.target.files && event.target.files[0]) {
+                selectedFile = event.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    resultDiv.style.display = 'none';
+                };
+                reader.readAsDataURL(selectedFile);
+            }
+        });
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) {
+                alert('Выберите изображение для анализа.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            analyzeBtn.disabled = true;
+
+            try {
+                const response = await fetch('/detect', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Ошибка сервера: ${response.status} ${errorText}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert(`Произошла ошибка: ${error.message}. Проверьте, запущен ли сервер (python app.py).`);
+            } finally {
+                loadingDiv.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            detectedItemsDiv.innerHTML = '';
+            ticketsResultDiv.innerHTML = '';
+
+            if (data.detections && data.detections.length > 0) {
+                data.detections.forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'detected-item';
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'item-name';
+                    nameSpan.innerText = item.name;
+                    const confSpan = document.createElement('span');
+                    confSpan.className = 'item-confidence';
+                    confSpan.innerText = `уверенность: ${Math.round(item.confidence * 100)}%`;
+                    itemDiv.appendChild(nameSpan);
+                    itemDiv.appendChild(confSpan);
+                    detectedItemsDiv.appendChild(itemDiv);
+                });
+
+                // Отображаем количество билетов
+                const ticketsHtml = `
+                    <div class="tickets-box">
+                        <div class="tickets-label">НАЧИСЛЕНО БИЛЕТОВ</div>
+                        <div class="tickets-value">${data.total_tickets}</div>
+                        <div class="tickets-note">Система подсчета: 1 ед. = 1 балл (коэффициенты: стекло 2, металл 3)</div>
+                    </div>
+                `;
+                ticketsResultDiv.innerHTML = ticketsHtml;
+            } else {
+                detectedItemsDiv.innerHTML = '<div class="detected-item" style="justify-content: center;">Объекты не обнаружены</div>';
+            }
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
